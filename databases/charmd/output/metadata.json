@@ -7,9 +7,9 @@
   "publication_pmid": "39349222",
   "website": "https://gitlab.com/vtilloy/charmd-data-db",
   "description": "Comprehensive Herpesviruses Antiviral drug Resistance Mutation Database (CHARMD): https://www.unilim.fr/cnr-herpesvirus/outils/codexmv/.",
-  "maintainer_update": "2026-11-03",
+  "maintainer_update": "2026-12-03",
   "license": "CC-BY-NC-4.0",
-  "tsv_checksum": "sha256:0a7e2ef16f7cf8f9d57dddb3f8ef300bb6c3c3f8a941981da06bd599dd09b857",
+  "tsv_checksum": "sha256:3d9ee50480e1850bd70df66a5262f5e23e616aad369b9b6e3061216cbc5bad9e",
   "interpretation_algorithms": [
     {
       "name": "drug_groups",
