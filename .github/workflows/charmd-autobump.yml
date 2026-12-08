@@ -27,7 +27,7 @@ jobs:
         run: |
           set -euo pipefail
           project_id="vtilloy%2Fcharmd-data-db"
-          file_path="charmd-data.tsv"
+          file_path="charmd-data.csv"
           branch="master"
 
           # Get latest commit timestamp for the file via GitLab API.
