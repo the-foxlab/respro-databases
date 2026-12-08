@@ -1,6 +1,20 @@
 name: PR database build check
 
 on:
+  workflow_dispatch:
+    inputs:
+      database:
+        description: "Database to build-check (or 'all')"
+        required: false
+        type: choice
+        default: all
+        options:
+          - all
+          - charmd
+          - herpesdrg
+          - simplexvirus-db
+          - stanford-hiv
+          - who-influenza
   pull_request:
     paths:
       - "databases/**"
@@ -16,17 +30,19 @@ jobs:
   detect-changed-databases:
     runs-on: ubuntu-latest
     outputs:
-      herpesdrg: ${{ steps.filter.outputs.herpesdrg }}
-      simplexvirus-db: ${{ steps.filter.outputs.simplexvirus-db }}
-      stanford-hiv: ${{ steps.filter.outputs.stanford-hiv }}
-      who-influenza: ${{ steps.filter.outputs.who-influenza }}
-      charmd: ${{ steps.filter.outputs.charmd }}
-      any: ${{ steps.filter.outputs.any }}
+      herpesdrg: ${{ steps.targets.outputs.herpesdrg }}
+      simplexvirus-db: ${{ steps.targets.outputs.simplexvirus-db }}
+      stanford-hiv: ${{ steps.targets.outputs.stanford-hiv }}
+      who-influenza: ${{ steps.targets.outputs.who-influenza }}
+      charmd: ${{ steps.targets.outputs.charmd }}
+      any: ${{ steps.targets.outputs.any }}
     steps:
       - name: Checkout
+        if: github.event_name == 'pull_request'
         uses: actions/checkout@v4
 
       - name: Detect changed databases
+        if: github.event_name == 'pull_request'
         id: filter
         uses: dorny/paths-filter@v3
         with:
@@ -52,6 +68,40 @@ jobs:
               - 'scripts/respro_build_qc.py'
               - '.github/actions/respro-build-qc/**'
               - '.github/workflows/pr-build-check.yml'
+
+      - name: Resolve target databases
+        id: targets
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_DB: ${{ inputs.database }}
+          FILTER_CHARMD: ${{ steps.filter.outputs.charmd }}
+          FILTER_HERPESDRG: ${{ steps.filter.outputs.herpesdrg }}
+          FILTER_SIMPLEXVIRUS: ${{ steps.filter.outputs.simplexvirus-db }}
+          FILTER_STANFORD: ${{ steps.filter.outputs.stanford-hiv }}
+          FILTER_WHO: ${{ steps.filter.outputs.who-influenza }}
+          FILTER_ANY: ${{ steps.filter.outputs.any }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            target="${INPUT_DB:-all}"
+            for db in charmd herpesdrg simplexvirus-db stanford-hiv who-influenza; do
+              if [ "$target" = "all" ] || [ "$target" = "$db" ]; then
+                echo "${db}=true" >> "$GITHUB_OUTPUT"
+              else
+                echo "${db}=false" >> "$GITHUB_OUTPUT"
+              fi
+            done
+            echo "any=true" >> "$GITHUB_OUTPUT"
+          else
+            {
+              echo "charmd=${FILTER_CHARMD:-false}"
+              echo "herpesdrg=${FILTER_HERPESDRG:-false}"
+              echo "simplexvirus-db=${FILTER_SIMPLEXVIRUS:-false}"
+              echo "stanford-hiv=${FILTER_STANFORD:-false}"
+              echo "who-influenza=${FILTER_WHO:-false}"
+              echo "any=${FILTER_ANY:-false}"
+            } >> "$GITHUB_OUTPUT"
+          fi
 
   build-check:
     needs: detect-changed-databases
@@ -92,8 +142,15 @@ jobs:
           output-dir: ${{ matrix.database.dir }}
           work-dir: /tmp/respro_qc_${{ matrix.database.name }}
 
-      - name: Comment QC summary on PR
+      - name: Write QC summary to job summary
         if: matrix.database.changed == 'true' && always()
+        env:
+          QC_SUMMARY: ${{ steps.qc.outputs.summary }}
+        run: |
+          printf '%s\n' "$QC_SUMMARY" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Comment QC summary on PR
+        if: github.event_name == 'pull_request' && matrix.database.changed == 'true' && always()
         uses: peter-evans/create-or-update-comment@v4
         with:
           issue-number: ${{ github.event.pull_request.number }}

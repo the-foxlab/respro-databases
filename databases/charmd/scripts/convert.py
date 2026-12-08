@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Convert a CHARMD TSV export into ResPro-compatible artifacts.
+"""Convert a CHARMD CSV export into ResPro-compatible artifacts.
 
 The converter only parses and normalizes the CHARMD export; it does not
 validate mutations against a reference protein sequence or infer a
@@ -18,12 +18,16 @@ import io
 import json
 import re
 import sys
+import urllib.parse
 import urllib.request
 from collections.abc import Iterable
 from datetime import datetime, timezone
 from pathlib import Path
 
-SOURCE_URL = "https://gitlab.com/vtilloy/charmd-data-db/-/raw/master/charmd-data.csv"
+GITLAB_PROJECT = "vtilloy/charmd-data-db"
+SOURCE_BRANCH = "master"
+SOURCE_FILE_PATH = "charmd-data.csv"
+SOURCE_URL = f"https://gitlab.com/{GITLAB_PROJECT}/-/raw/{SOURCE_BRANCH}/{SOURCE_FILE_PATH}"
 REFERENCE_IDENTIFIER = "X17403.1"
 EXPECTED_TAXON_ID = "10359"
 SOURCE_LABEL = "CHARMD"
@@ -167,13 +171,19 @@ def fetch_source_commit_date() -> str:
     upstream data version rather than the conversion run date.
     """
     # URL-encoded project path (vtilloy/charmd-data-db) for the GitLab API.
+    project_id = urllib.parse.quote(GITLAB_PROJECT, safe="")
+    file_path = urllib.parse.quote(SOURCE_FILE_PATH, safe="")
     api_url = (
-        "https://gitlab.com/api/v4/projects/vtilloy%2Fcharmd-data-db"
+        f"https://gitlab.com/api/v4/projects/{project_id}"
         "/repository/commits"
-        "?path=charmd-data.tsv&ref_name=master&per_page=1"
+        f"?path={file_path}&ref_name={SOURCE_BRANCH}&per_page=1"
     )
     try:
-        with urllib.request.urlopen(api_url, timeout=60) as response:
+        request = urllib.request.Request(
+            api_url,
+            headers={"User-Agent": "respro-databases-charmd-converter/1.0"},
+        )
+        with urllib.request.urlopen(request, timeout=60) as response:
             commits = json.loads(response.read().decode("utf-8"))
         return commits[0]["committed_date"][:10]
     except Exception as exc:
@@ -704,6 +714,10 @@ def parse_source_rows(text: str) -> list[dict[str, str]]:
     validate_input_header(reader)
     rows: list[dict[str, str]] = []
     for source_line, row in enumerate(reader, start=2):
+        if None in row:
+            raise ValueError(
+                f"Malformed CSV at line {source_line}: unexpected extra columns {row[None]!r}"
+            )
         if not any(norm(value) for value in row.values()):
             continue
         normalized = {key: norm(value) for key, value in row.items()}
@@ -713,8 +727,8 @@ def parse_source_rows(text: str) -> list[dict[str, str]]:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Convert CHARMD TSV to ResPro TSV artifacts")
-    parser.add_argument("--source-url", default=SOURCE_URL, help="Upstream TSV URL")
+    parser = argparse.ArgumentParser(description="Convert CHARMD CSV to ResPro TSV artifacts")
+    parser.add_argument("--source-url", default=SOURCE_URL, help="Upstream CSV URL")
     parser.add_argument(
         "--output-dir",
         default=str(Path(__file__).resolve().parent.parent / "output"),

@@ -31,12 +31,15 @@ jobs:
           branch="master"
 
           # Get latest commit timestamp for the file via GitLab API.
-          # The converter runs with --source-date so metadata maintainer_update
-          # tracks the upstream data version, not the workflow run date.
-          api_url="https://gitlab.com/api/v4/projects/${project_id}/repository/commits?path=${file_path}&ref_name=${branch}"
+          api_url="https://gitlab.com/api/v4/projects/${project_id}/repository/commits?path=${file_path}&ref_name=${branch}&per_page=1"
           response=$(curl -fsSL "$api_url")
-          commit_date=$(echo "$response" | jq -r '.[0].committed_date' | cut -d'T' -f1)
-          commit_sha=$(echo "$response" | jq -r '.[0].id')
+          commit_date=$(echo "$response" | jq -r '.[0].committed_date // empty' | cut -d'T' -f1)
+          commit_sha=$(echo "$response" | jq -r '.[0].id // empty')
+
+          if [ -z "$commit_date" ] || [ -z "$commit_sha" ]; then
+            echo "ERROR: No commits found for ${file_path} on branch ${branch}" >&2
+            exit 1
+          fi
 
           raw_url="https://gitlab.com/vtilloy/charmd-data-db/-/raw/${branch}/${file_path}"
 
@@ -86,9 +89,9 @@ jobs:
         if: steps.update_check.outputs.should_update == 'true'
         run: |
           # The converter self-resolves the source date via the GitLab API
-          # (same call as the resolve step above) and fetches the default
-          # SOURCE_URL when --source-url is omitted.
+          # (same call as the resolve step above).
           python databases/charmd/scripts/convert.py \
+            --source-url "${{ steps.source.outputs.source_url }}" \
             --output-dir databases/charmd/output
 
       - name: Build global metadata manifest
