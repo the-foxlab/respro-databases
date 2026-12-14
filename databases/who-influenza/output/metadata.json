@@ -9,6 +9,10 @@
   "maintainer_update": "2026-07-17",
   "license": "CC-BY-NC-SA-3.0-IGO",
   "tsv_checksum": "sha256:a509151960679684df70fc16417a016a191911fa0508809ea88f033917f2320b",
+  "tags": [
+    "literature review",
+    "experimentally validated"
+  ],
   "interpretation_algorithms": [
     {
       "name": "drug_interpretation",

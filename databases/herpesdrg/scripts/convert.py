@@ -708,6 +708,7 @@ def main() -> None:
         "maintainer_update": maintainer_update,
         "license": "MIT",
         "tsv_checksum": checksum(rules_content),
+        "tags": ["literature review"],
         "interpretation_algorithms": [
             {
                 "name": "drug_groups",

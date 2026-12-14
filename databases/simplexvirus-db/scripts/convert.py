@@ -853,6 +853,7 @@ def main():
         "maintainer_update": maintainer_update,
         "license": "CC-BY-4.0",
         "tsv_checksum": checksum,
+        "tags": ["literature review"],
         "interpretation_algorithms": [
             {
                 "name": "drug_groups",

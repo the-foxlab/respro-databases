@@ -1254,6 +1254,7 @@ def convert(
         "maintainer_update": source_info.source_date,
         "license": "GNU General Public License v3.0",
         "tsv_checksum": checksum_text(rules_content),
+        "tags": ["literature review", "experimentally validated"],
         "interpretation_algorithms": [
             {
                 "name": "drug_groups",

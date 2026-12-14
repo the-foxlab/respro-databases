@@ -104,7 +104,8 @@ Use this fixed top-level object shape:
 	"description": "Short description of source and curation scope",
 	"maintainer_update": "YYYY-MM-DD",
 	"license": "SPDX-or-source-license",
-	"tsv_checksum": "sha256:<checksum>"
+	"tsv_checksum": "sha256:<checksum>",
+	"tags": ["optional tag 1", "optional tag 2"]
 }
 ```
 
@@ -112,6 +113,7 @@ Notes:
 
 - `tsv_checksum` must be reproducible and computed from generated TSV artifact content.
 - if no PMID exists, use an empty string.
+- `tags` is optional (list of strings without `;`, or a semicolon-separated string).
 - keep keys stable and do not add ad-hoc fields.
 
 ## Converter script rules

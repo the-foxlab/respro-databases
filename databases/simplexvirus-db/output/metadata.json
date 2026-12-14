@@ -11,6 +11,9 @@
   "maintainer_update": "2025-05-05",
   "license": "CC-BY-4.0",
   "tsv_checksum": "sha256:182a45732891e7e82ce892aeea00fa9a653c4b7b2568ed5454c98d478f644dac",
+  "tags": [
+    "literature review"
+  ],
   "interpretation_algorithms": [
     {
       "name": "drug_groups",

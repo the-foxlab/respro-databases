@@ -19,6 +19,12 @@ REQUIRED_METADATA_KEYS = (
     "tsv_checksum",
 )
 
+# Optional metadata keys supported by ResPro init and forwarded into
+# repository-level manifest entries when present.
+OPTIONAL_METADATA_KEYS = (
+    "tags",
+)
+
 # Optional metadata key supported by ResPro init but intentionally excluded
 # from repository-level manifest entries.
 EXCLUDED_METADATA_KEYS = {
@@ -31,7 +37,21 @@ EXCLUDED_METADATA_KEYS = {
 # installed version and prompt the user to upgrade when too old. Bump this
 # whenever a change to the TSV contract or metadata schema relies on
 # behaviour only present in a newer ResPro release.
-RESPRO_VERSION_REQUIREMENT = ">=0.2.0"
+RESPRO_VERSION_REQUIREMENT = ">=0.4.0"
+
+
+def _validate_tags(value: object, metadata_path: Path) -> None:
+    if value is None or isinstance(value, str):
+        return
+    if isinstance(value, list) and all(isinstance(item, str) for item in value):
+        if any(";" in item for item in value):
+            raise ValueError(
+                f"Invalid metadata tags in {metadata_path}: list items must not contain ';'"
+            )
+        return
+    raise ValueError(
+        f"Invalid metadata tags in {metadata_path}: expected string or list of strings"
+    )
 
 
 def load_metadata(metadata_path: Path) -> dict[str, Any]:
@@ -43,9 +63,10 @@ def load_metadata(metadata_path: Path) -> dict[str, Any]:
 
     keys = set(metadata.keys())
     required = set(REQUIRED_METADATA_KEYS)
+    optional = set(OPTIONAL_METADATA_KEYS)
 
     missing = sorted(required - keys)
-    unknown = sorted(keys - required - EXCLUDED_METADATA_KEYS)
+    unknown = sorted(keys - required - optional - EXCLUDED_METADATA_KEYS)
     if missing or unknown:
         parts: list[str] = []
         if missing:
@@ -55,7 +76,14 @@ def load_metadata(metadata_path: Path) -> dict[str, Any]:
         details = "; ".join(parts)
         raise ValueError(f"Invalid metadata schema in {metadata_path}: {details}")
 
-    return {k: metadata[k] for k in REQUIRED_METADATA_KEYS}
+    if "tags" in metadata:
+        _validate_tags(metadata["tags"], metadata_path)
+
+    entry = {k: metadata[k] for k in REQUIRED_METADATA_KEYS}
+    for k in OPTIONAL_METADATA_KEYS:
+        if k in metadata and metadata[k] is not None:
+            entry[k] = metadata[k]
+    return entry
 
 
 def build_manifest(repo_root: Path) -> dict[str, Any]:

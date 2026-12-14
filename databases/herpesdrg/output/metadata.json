@@ -9,6 +9,9 @@
   "maintainer_update": "2026-11-01",
   "license": "MIT",
   "tsv_checksum": "sha256:e13870edc641963378e6477f7dba081a729b478de7236a9b513f813a0c47f267",
+  "tags": [
+    "literature review"
+  ],
   "interpretation_algorithms": [
     {
       "name": "drug_groups",

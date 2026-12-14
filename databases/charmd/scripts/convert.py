@@ -677,6 +677,7 @@ def build_metadata(source_date: str, rules_content: str) -> dict[str, object]:
         "maintainer_update": source_date,
         "license": "CC-BY-NC-4.0",
         "tsv_checksum": checksum(rules_content),
+        "tags": ["literature review", "experimentally validated"],
         "interpretation_algorithms": [
             {
                 "name": "drug_groups",

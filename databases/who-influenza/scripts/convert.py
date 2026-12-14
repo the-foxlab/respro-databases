@@ -1318,6 +1318,7 @@ def main() -> int:
         "tsv_checksum": "sha256:" + hashlib.sha256(
             rules_content.encode("utf-8")
         ).hexdigest(),
+        "tags": ["literature review", "experimentally validated"],
         "interpretation_algorithms": [
             {
                 "name": "drug_interpretation",

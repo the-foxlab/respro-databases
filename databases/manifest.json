@@ -1,5 +1,5 @@
 {
-  "respro_version": ">=0.2.0",
+  "respro_version": ">=0.4.0",
   "databases": [
     {
       "source_name": "charmd",
@@ -18,7 +18,11 @@
         "description": "Comprehensive Herpesviruses Antiviral drug Resistance Mutation Database (CHARMD): https://www.unilim.fr/cnr-herpesvirus/outils/codexmv/.",
         "maintainer_update": "2026-12-03",
         "license": "CC-BY-NC-4.0",
-        "tsv_checksum": "sha256:3d9ee50480e1850bd70df66a5262f5e23e616aad369b9b6e3061216cbc5bad9e"
+        "tsv_checksum": "sha256:3d9ee50480e1850bd70df66a5262f5e23e616aad369b9b6e3061216cbc5bad9e",
+        "tags": [
+          "literature review",
+          "experimentally validated"
+        ]
       }
     },
     {
@@ -37,7 +41,10 @@
         "description": "Comprehensive resource for human herpesvirus antiviral drug resistance genotyping.",
         "maintainer_update": "2026-11-01",
         "license": "MIT",
-        "tsv_checksum": "sha256:e13870edc641963378e6477f7dba081a729b478de7236a9b513f813a0c47f267"
+        "tsv_checksum": "sha256:e13870edc641963378e6477f7dba081a729b478de7236a9b513f813a0c47f267",
+        "tags": [
+          "literature review"
+        ]
       }
     },
     {
@@ -58,7 +65,10 @@
         "description": "HSV-1 and HSV-2 drug resistance mutation database curated from published literature. Covers TK (UL23), DNA Polymerase (UL30), and Helicase-Primase Complex (UL5/UL52) features. ",
         "maintainer_update": "2025-05-05",
         "license": "CC-BY-4.0",
-        "tsv_checksum": "sha256:182a45732891e7e82ce892aeea00fa9a653c4b7b2568ed5454c98d478f644dac"
+        "tsv_checksum": "sha256:182a45732891e7e82ce892aeea00fa9a653c4b7b2568ed5454c98d478f644dac",
+        "tags": [
+          "literature review"
+        ]
       }
     },
     {
@@ -77,7 +87,11 @@
         "description": "Stanford HIVDB ASI drug-resistance scoring rules.",
         "maintainer_update": "2026-04-26",
         "license": "GNU General Public License v3.0",
-        "tsv_checksum": "sha256:6b893a9939c0c82cf8fb2c77f2cccb6cac12fe89ee960397c6798c3b078d0256"
+        "tsv_checksum": "sha256:6b893a9939c0c82cf8fb2c77f2cccb6cac12fe89ee960397c6798c3b078d0256",
+        "tags": [
+          "literature review",
+          "experimentally validated"
+        ]
       }
     },
     {
@@ -96,7 +110,11 @@
         "description": "WHO influenza antiviral susceptibility marker tables: neuraminidase inhibitor resistance markers for human and avian influenza viruses and polymerase acidic (PA) baloxavir markers, curated from the WHO marker tables.",
         "maintainer_update": "2026-07-17",
         "license": "CC-BY-NC-SA-3.0-IGO",
-        "tsv_checksum": "sha256:a509151960679684df70fc16417a016a191911fa0508809ea88f033917f2320b"
+        "tsv_checksum": "sha256:a509151960679684df70fc16417a016a191911fa0508809ea88f033917f2320b",
+        "tags": [
+          "literature review",
+          "experimentally validated"
+        ]
       }
     }
   ]

@@ -9,6 +9,10 @@
   "maintainer_update": "2026-04-26",
   "license": "GNU General Public License v3.0",
   "tsv_checksum": "sha256:6b893a9939c0c82cf8fb2c77f2cccb6cac12fe89ee960397c6798c3b078d0256",
+  "tags": [
+    "literature review",
+    "experimentally validated"
+  ],
   "interpretation_algorithms": [
     {
       "name": "drug_groups",
